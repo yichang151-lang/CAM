@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>警監建設汰換施工照上傳</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, "Noto Sans TC", sans-serif; background: #eff6ff; color: #1e3a8a; }
+    .page { max-width: 1400px; margin: 0 auto; padding: 16px; }
+    .header { background: #2563eb; color: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 2px 10px rgba(37,99,235,.12); margin-bottom: 20px; }
+    .header h1 { margin: 0; font-size: 28px; }
+    .header p { margin: 6px 0 0; color: #dbeafe; }
+    .message { background: #fff; border: 1px solid #bfdbfe; border-radius: 18px; padding: 12px 16px; margin-bottom: 20px; font-size: 14px; display: none; }
+    .layout { display: grid; grid-template-columns: 1.45fr 0.8fr; gap: 24px; }
+    .card { background: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 1px 6px rgba(30, 64, 175, .06); border: 1px solid #dbeafe; }
+    .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 14px; color: #1e40af; }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid #bfdbfe; border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none; }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .section-title { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .badge { width: 32px; height: 32px; border-radius: 50%; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+    .section-title h2 { margin: 0; font-size: 18px; color: #1e3a8a; }
+    .section-title p { margin: 4px 0 0; font-size: 14px; color: #1d4ed8; }
+    .photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; margin-bottom: 18px; }
+    .photo-slot { border: 1px dashed #bfdbfe; background: #eff6ff; border-radius: 18px; padding: 12px; text-align: center; }
+    .photo-slot .slot-title { font-size: 14px; font-weight: 700; color: #1e40af; }
+    .photo-preview { margin-top: 8px; height: 120px; width: 100%; border-radius: 12px; border: 1px solid #dbeafe; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #3b82f6; font-size: 14px; cursor: pointer; }
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-btn, .remove-btn, .action-btn, .record-btn { width: 100%; border: none; border-radius: 12px; padding: 10px 12px; margin-top: 10px; cursor: pointer; font-size: 14px; }
+    .photo-btn, .primary-btn { background: #2563eb; color: white; }
+    .remove-btn { background: transparent; color: #dc2626; border: 1px solid #fecaca; }
+    .slot-meta { margin-top: 8px; text-align: left; font-size: 12px; color: #1d4ed8; word-break: break-all; }
+    .item-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .actions { background: #2563eb; color: white; }
+    .actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .action-btn { padding: 14px 16px; font-weight: 700; margin-top: 0; }
+    .action-btn.primary { background: white; color: #1d4ed8; }
+    .action-btn.secondary { background: transparent; color: white; border: 1px solid rgba(255,255,255,.35); }
+    .search-results { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .record-btn { margin-top: 0; text-align: left; background: white; border: 1px solid #dbeafe; color: #1e3a8a; transition: .2s; }
+    .record-btn.active { background: #eff6ff; border-color: #3b82f6; }
+    .record-title { font-weight: 700; margin-bottom: 6px; }
+    .record-sub { font-size: 14px; color: #1d4ed8; }
+    .record-time { font-size: 12px; color: #60a5fa; margin-top: 8px; }
+    .info-row { background: #eff6ff; border-radius: 16px; padding: 12px 14px; margin-top: 10px; }
+    .info-row .label { font-size: 12px; color: #2563eb; }
+    .info-row .value { margin-top: 4px; color: #1e3a8a; font-weight: 700; }
+    .empty-box { background: #eff6ff; border-radius: 16px; padding: 20px 16px; color: #1d4ed8; font-size: 14px; margin-top: 14px; }
+    input[type=file] { display: none; }
+    @media (max-width: 1200px) { .layout { grid-template-columns: 1fr; } .photo-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px) { .meta-grid, .item-bottom, .actions-grid { grid-template-columns: 1fr; } .photo-grid { grid-template-columns: repeat(2, 1fr); } .header h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1>警監建設汰換施工照上傳</h1>
+      <p>昌達科技施工照片雲端上傳APP</p>
+    </div>
+    <div id="message" class="message"></div>
+    <div class="layout">
+      <div>
+        <section class="card">
+          <div class="meta-grid">
+            <div class="field"><label for="machineNo">機箱編號</label><input id="machineNo" placeholder="請輸入" /></div>
+            <div class="field"><label for="date">施工日期</label><input id="date" placeholder="請輸入" /></div>
+            <div class="field"><label for="division">分局</label><select id="division"></select></div>
+            <div class="field"><label for="phase">期數</label><input id="phase" placeholder="請輸入" /></div>
+          </div>
+        </section>
+        <div id="itemsContainer"></div>
+        <section class="card actions">
+          <div class="actions-grid">
+            <button class="action-btn primary" id="saveBtn">暫存到本機</button>
+            <button class="action-btn secondary" id="exportBtn">匯出 JSON</button>
+            <button class="action-btn secondary" id="resetBtn">清空表單</button>
+          </div>
+        </section>
+      </div>
+      <div>
+        <section class="card">
+          <h3 style="margin:0;color:#1e3a8a;">查詢已存檔資料</h3>
+          <div class="field" style="margin-top:16px;"><label for="query">查詢關鍵字</label><input id="query" placeholder="輸入機箱編號 / 日期 / 分局 / 期數" /></div>
+          <div id="recordsList" class="search-results"></div>
+        </section>
+        <section class="card" style="margin-top:24px;">
+          <h3 style="margin:0;color:#1e3a8a;">紀錄預覽</h3>
+          <div id="recordPreview"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+<script>
+const DIVISIONS=["新店","樹林","淡水","三重","高灘","新北科執","桃園科執","環保局"];
+const STORAGE_KEY="cht_monitor_upload_records_v1";
+const ITEM_CONFIGS=[
+{id:1,name:"機箱",note:"",hasWorkType:true,workTypes:["機箱/地棒"],statusOptions:["待施工","已完工","待補件"],slots:["前","中","後","前","後"]},
+{id:2,name:"介面箱",note:"完工照片",hasWorkType:true,workTypes:["機箱/地棒"],statusOptions:["待施工","已完工","待補件"],slots:["前","中","後","前","後","門牌","電壓","全景"]},
+{id:3,name:"攝影機",note:"",hasWorkType:false,workTypes:[],statusOptions:["待施工","已完工","待補件","待驗收"],slots:["序號","前","後"]},
+{id:4,name:"線路",note:"",hasWorkType:true,workTypes:["架空","地下化"],statusOptions:["待施工","已完工","待補件"],slots:["前","後","前","後","前","後","前","後","前","後","前","後","圖"]},
+{id:5,name:"舊線設備拆除",note:"",hasWorkType:false,workTypes:[],statusOptions:["待施工","已完工","待補件"],slots:["前","後","前","後","前","後","前","後","前","後","前","後","前","後","前","後","前","後","前","後"]}
+];
+function buildInitialForm(){return{meta:{machineNo:"",date:"",division:DIVISIONS[0],phase:""},items:ITEM_CONFIGS.map(item=>({id:item.id,name:item.name,note:item.note,workType:item.hasWorkType?item.workTypes[0]:"",remark:"",status:item.statusOptions[0],photos:item.slots.map((slot,index)=>({key:`${item.id}-${index}`,title:slot,fileName:"",preview:"",uploadedAt:""}))}))};}
+function readRecords(){try{const raw=localStorage.getItem(STORAGE_KEY);return raw?JSON.parse(raw):[]}catch{return[]}}
+function writeRecords(records){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}
+let form=buildInitialForm(); let records=readRecords(); let selectedRecordId=records[0]?records[0].id:""; let queryText="";
+const els={message:document.getElementById("message"),machineNo:document.getElementById("machineNo"),date:document.getElementById("date"),division:document.getElementById("division"),phase:document.getElementById("phase"),itemsContainer:document.getElementById("itemsContainer"),saveBtn:document.getElementById("saveBtn"),exportBtn:document.getElementById("exportBtn"),resetBtn:document.getElementById("resetBtn"),query:document.getElementById("query"),recordsList:document.getElementById("recordsList"),recordPreview:document.getElementById("recordPreview")};
+function setMessage(text){els.message.textContent=text||"";els.message.style.display=text?"block":"none";}
+function countPhotos(data){return data.items.reduce((sum,item)=>sum+item.photos.filter(photo=>photo.preview).length,0);}
+function renderDivisionOptions(){els.division.innerHTML=DIVISIONS.map(d=>`<option value="${d}">${d}</option>`).join("");}
+function syncMetaFields(){els.machineNo.value=form.meta.machineNo;els.date.value=form.meta.date;els.division.value=form.meta.division;els.phase.value=form.meta.phase;}
+function updateMeta(field,value){form.meta[field]=value;}
+function updateItem(itemId,field,value){const item=form.items.find(i=>i.id===itemId); if(item) item[field]=value;}
+function handlePhotoChange(itemId,photoKey,file){if(!file) return; const reader=new FileReader(); reader.onload=()=>{const item=form.items.find(i=>i.id===itemId); if(!item) return; const photo=item.photos.find(p=>p.key===photoKey); if(!photo) return; photo.fileName=file.name; photo.preview=typeof reader.result==="string"?reader.result:""; photo.uploadedAt=new Date().toLocaleString("zh-TW"); renderItems(); renderPreview();}; reader.readAsDataURL(file);}
+function removePhoto(itemId,photoKey){const item=form.items.find(i=>i.id===itemId); if(!item) return; const photo=item.photos.find(p=>p.key===photoKey); if(!photo) return; photo.fileName=""; photo.preview=""; photo.uploadedAt=""; renderItems(); renderPreview();}
+function saveRecord(){if(!form.meta.machineNo.trim()){setMessage("請先填寫機箱編號。"); return;} const record=JSON.parse(JSON.stringify(form)); record.id=`${form.meta.machineNo}-${Date.now()}`; record.createdAt=new Date().toLocaleString("zh-TW"); records=[record,...records]; selectedRecordId=record.id; writeRecords(records); renderRecords(); renderPreview(); setMessage("已成功暫存到本機，可直接查詢。");}
+function exportRecord(){if(!form.meta.machineNo.trim()){setMessage("請先填寫機箱編號後再匯出。"); return;} const payload={exportedAt:new Date().toLocaleString("zh-TW"),data:form}; const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob); const link=document.createElement("a"); link.href=url; link.download=`${form.meta.machineNo||"施工紀錄"}.json`; link.click(); URL.revokeObjectURL(url); setMessage("已匯出目前施工紀錄。");}
+function resetForm(){form=buildInitialForm(); syncMetaFields(); renderItems(); renderPreview(); setMessage("已清空目前表單。");}
+function loadRecord(recordId){const record=records.find(r=>r.id===recordId); if(!record) return; form=JSON.parse(JSON.stringify({meta:record.meta,items:record.items})); selectedRecordId=record.id; syncMetaFields(); renderItems(); renderRecords(); renderPreview(); setMessage(`已載入 ${record.meta.machineNo} 的施工紀錄。`);}
+function getFilteredRecords(){const keyword=queryText.trim(); if(!keyword) return records; return records.filter(record=>[record.meta.machineNo,record.meta.date,record.meta.division,record.meta.phase].join(" ").includes(keyword));}
+function renderRecords(){const filtered=getFilteredRecords(); if(!filtered.length){els.recordsList.innerHTML=`<div class="empty-box">目前沒有符合條件的暫存紀錄。</div>`; return;} els.recordsList.innerHTML=filtered.map(record=>`<button class="record-btn ${selectedRecordId===record.id?"active":""}" data-record-id="${record.id}"><div class="record-title">${record.meta.machineNo||"未填機箱編號"}</div><div class="record-sub">${record.meta.date||"未填日期"} ｜ ${record.meta.division||"未填分局"} ｜ 期數 ${record.meta.phase||"未填"}</div><div class="record-time">暫存時間：${record.createdAt||""}</div></button>`).join(""); els.recordsList.querySelectorAll("[data-record-id]").forEach(btn=>btn.addEventListener("click",()=>loadRecord(btn.dataset.recordId)));}
+function renderPreview(){const record=records.find(r=>r.id===selectedRecordId); if(!record){els.recordPreview.innerHTML=`<div class="empty-box">尚未選取任何紀錄。</div>`; return;} els.recordPreview.innerHTML=`<div class="info-row"><div class="label">機箱編號</div><div class="value">${record.meta.machineNo||"未填寫"}</div></div><div class="info-row"><div class="label">施工日期</div><div class="value">${record.meta.date||"未填寫"}</div></div><div class="info-row"><div class="label">分局</div><div class="value">${record.meta.division||"未填寫"}</div></div><div class="info-row"><div class="label">期數</div><div class="value">${record.meta.phase||"未填寫"}</div></div><div class="info-row"><div class="label">已上傳照片數</div><div class="value">${countPhotos(record)}</div></div>`;}
+function renderItems(){els.itemsContainer.innerHTML=ITEM_CONFIGS.map((config,index)=>{const item=form.items.find(i=>i.id===config.id); return `<section class="card" style="margin-top:16px;"><div class="section-title"><div class="badge">${index+1}</div><div><h2>${config.name}</h2>${config.note?`<p>${config.note}</p>`:""}</div></div>${config.hasWorkType?`<div class="field" style="margin-bottom:16px;"><label>工項名稱</label><select data-item-select="${config.id}">${config.workTypes.map(opt=>`<option value="${opt}" ${item.workType===opt?"selected":""}>${opt}</option>`).join("")}</select></div>`:""}<div class="photo-grid">${item.photos.map(photo=>`<div class="photo-slot"><div class="slot-title">${photo.title}</div><div class="photo-preview" data-preview-click="${config.id}" data-photo-key="${photo.key}">${photo.preview?`<img src="${photo.preview}" alt="${photo.title}" />`:"點擊上傳照片"}</div><input type="file" accept="image/*" id="file-${photo.key}" data-file-input="${config.id}" data-photo-key="${photo.key}" /><button class="photo-btn" type="button" data-upload-btn="${config.id}" data-photo-key="${photo.key}">選擇檔案</button>${photo.fileName?`<div class="slot-meta"><div>檔名：${photo.fileName}</div><div>時間：${photo.uploadedAt}</div></div><button class="remove-btn" type="button" data-remove-btn="${config.id}" data-photo-key="${photo.key}">移除照片</button>`:""}</div>`).join("")}</div><div class="item-bottom"><div class="field"><label>備註說明</label><textarea data-remark="${config.id}" placeholder="輸入說明">${item.remark||""}</textarea></div><div class="field"><label>完工狀態</label><select data-status="${config.id}">${config.statusOptions.map(opt=>`<option value="${opt}" ${item.status===opt?"selected":""}>${opt}</option>`).join("")}</select></div></div></section>`;}).join("");
+document.querySelectorAll("[data-item-select]").forEach(el=>el.addEventListener("change",e=>updateItem(Number(e.target.dataset.itemSelect),"workType",e.target.value)));
+document.querySelectorAll("[data-remark]").forEach(el=>el.addEventListener("input",e=>updateItem(Number(e.target.dataset.remark),"remark",e.target.value)));
+document.querySelectorAll("[data-status]").forEach(el=>el.addEventListener("change",e=>updateItem(Number(e.target.dataset.status),"status",e.target.value)));
+document.querySelectorAll("[data-upload-btn],[data-preview-click]").forEach(el=>el.addEventListener("click",e=>{const key=e.currentTarget.dataset.photoKey; document.getElementById(`file-${key}`).click();}));
+document.querySelectorAll("[data-file-input]").forEach(el=>el.addEventListener("change",e=>handlePhotoChange(Number(e.target.dataset.fileInput),e.target.dataset.photoKey,e.target.files[0])));
+document.querySelectorAll("[data-remove-btn]").forEach(el=>el.addEventListener("click",e=>removePhoto(Number(e.target.dataset.removeBtn),e.target.dataset.photoKey)));
+}
+els.machineNo.addEventListener("input",e=>updateMeta("machineNo",e.target.value));
+els.date.addEventListener("input",e=>updateMeta("date",e.target.value));
+els.division.addEventListener("change",e=>updateMeta("division",e.target.value));
+els.phase.addEventListener("input",e=>updateMeta("phase",e.target.value));
+els.query.addEventListener("input",e=>{queryText=e.target.value; renderRecords();});
+els.saveBtn.addEventListener("click",saveRecord); els.exportBtn.addEventListener("click",exportRecord); els.resetBtn.addEventListener("click",resetForm);
+renderDivisionOptions(); syncMetaFields(); renderItems(); renderRecords(); renderPreview();
+</script>
+</body>
+</html>
